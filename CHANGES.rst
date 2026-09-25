@@ -7,6 +7,7 @@ Unreleased
 - ``apply_smoothing_and_coord_transform`` with ``map_dist`` and no beam to apply (``fwhm=None``, for example after the pre-applied-beam resolution floor) returns the input map instead of failing inside ``mpi_smoothing`` https://github.com/galsci/pysm/pull/273
 - Fix Read the Docs builds failing with ``sphinx_lfs_content`` 1.1.11 by pinning the docs dependency to 1.1.10
 - Fix the pytest ``testpaths`` list to point the tutorial notebooks at ``notebooks/`` instead of the removed ``docs/`` directory, so nbval executes them in CI again https://github.com/galsci/pysm/pull/292
+- Add the preprocessing notebook for the planned low-frequency synchrotron model ``s8``: 1 degree amplitude templates (Haslam 408 MHz and WMAP 23 GHz Q/U, differentially smoothed) and the Irfan & Puglisi 2026 spectral index and curvature maps https://github.com/galsci/pysm/issues/274
 
 3.4.6 (2026-07-20)
 ==================
