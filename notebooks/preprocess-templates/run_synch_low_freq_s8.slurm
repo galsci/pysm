@@ -1,5 +1,6 @@
 #!/bin/bash
-#SBATCH --qos=regular
+#SBATCH --partition=regular_milan_ss11
+#SBATCH --qos=regular_1
 #SBATCH --time=1:00:00
 #SBATCH --nodes=1
 #SBATCH --tasks-per-node=1
@@ -26,9 +27,15 @@ PAPERMILL="/global/common/software/cmb/zonca/conda/pycmb/bin/papermill"
 
 NB="synchrotron_low_freq_s8.ipynb"
 
-# Publish the templates to the PySM data release folder, served at
-# https://portal.nersc.gov/project/cmb/pysm-data/synch_lowfreq/
-OUTPUT_FOLDER=/global/cfs/cdirs/cmb/www/pysm-data/synch_lowfreq
+# Write the templates to a scratch folder: the published release files have
+# immutable date-stamped filenames (see synch_lowfreq_manifest/) and must
+# never be overwritten in place. Publishing a regenerated set is a separate,
+# deliberate step: bump the date stamp in the notebook output filenames,
+# copy the new files to the PySM data release folder
+# /global/cfs/cdirs/cmb/www/pysm-data/synch_lowfreq/ (served at
+# https://portal.nersc.gov/project/cmb/pysm-data/synch_lowfreq/), and record
+# their SHA-256 and size in a NEW manifest under synch_lowfreq_manifest/.
+OUTPUT_FOLDER=$PWD/data/synch_lowfreq_out
 DOWNLOAD_FOLDER=$PWD/data
 
 mkdir -p "$OUTPUT_FOLDER" "$DOWNLOAD_FOLDER"

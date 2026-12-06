@@ -1,5 +1,6 @@
 #!/bin/bash
-#SBATCH --qos=regular
+#SBATCH --partition=regular_milan_ss11
+#SBATCH --qos=regular_1
 #SBATCH --time=2:00:00
 #SBATCH --nodes=1
 #SBATCH --tasks-per-node=1
