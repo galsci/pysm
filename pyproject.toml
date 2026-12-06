@@ -122,13 +122,13 @@ filterwarnings = [
 addopts = "-v --nbval --nbval-current-env"
 testpaths = [
     "tests",
-    "docs/bandpass_integration.ipynb",
-    "docs/bandpass_sampling.ipynb",
-    "docs/bandpass_sampling_comparison.ipynb",
-    "docs/customize_components.ipynb",
-    "docs/basic_use.ipynb",
-    "docs/model_data.ipynb",
-    "docs/smoothing_coord_rotation.ipynb"
+    "notebooks/bandpass_integration.ipynb",
+    "notebooks/bandpass_sampling.ipynb",
+    "notebooks/bandpass_sampling_comparison.ipynb",
+    "notebooks/customize_components.ipynb",
+    "notebooks/basic_use.ipynb",
+    "notebooks/model_data.ipynb",
+    "notebooks/smoothing_coord_rotation.ipynb"
 ]
 
 ## For debugging purposes, enable printing of logging calls

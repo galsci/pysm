@@ -21,11 +21,9 @@ tests/
 ├── test_cmb.py          # CMB model tests
 └── test_*.py            # Other component tests
 
-docs/
+notebooks/
 ├── *.ipynb              # Tutorials; selected files are executed by pytest/nbval
-├── preprocess-templates/ # Large, data-producing notebooks; not executed in CI
-├── conf.py              # Sphinx configuration
-└── *.rst                # RST documentation files
+└── preprocess-templates/ # Large, data-producing notebooks; not executed in CI
 ```
 
 ## Quick Start Commands
@@ -82,7 +80,7 @@ or a feature, run **only the tests attached to that change** (e.g.
 - Mark slow tests with `@pytest.mark.slow`
 - Pytest executes only the tutorial notebooks listed under `testpaths` in `pyproject.toml` via
   `nbval`; Sphinx and Read the Docs do not execute notebooks
-- `docs/preprocess-templates/` notebooks require large external datasets and are not CI tests
+- `notebooks/preprocess-templates/` notebooks require large external datasets and are not CI tests
 - For preset or external-data changes, add a focused unit test with a small local, low-NSIDE
   fixture. Check shape, units, finite values, and meaningful preset differences; validate native
   high-resolution products separately on HPC
