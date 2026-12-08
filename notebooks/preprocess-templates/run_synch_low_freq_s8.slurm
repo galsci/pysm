@@ -27,11 +27,11 @@ PAPERMILL="/global/common/software/cmb/zonca/conda/pycmb/bin/papermill"
 
 NB="synchrotron_low_freq_s8.ipynb"
 
-# Write the templates to a scratch folder: the published release files have
+# Write the templates to a scratch folder: the delivered template files have
 # immutable date-stamped filenames (see synch_lowfreq_manifest/) and must
-# never be overwritten in place. Publishing a regenerated set is a separate,
+# never be overwritten in place. Delivering a regenerated set is a separate,
 # deliberate step: bump the date stamp in the notebook output filenames,
-# copy the new files to the PySM data release folder
+# copy the new files to the PySM data folder
 # /global/cfs/cdirs/cmb/www/pysm-data/synch_lowfreq/ (served at
 # https://portal.nersc.gov/project/cmb/pysm-data/synch_lowfreq/), and record
 # their SHA-256 and size in a NEW manifest under synch_lowfreq_manifest/.

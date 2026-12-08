@@ -26,7 +26,7 @@ PAPERMILL="/global/common/software/cmb/zonca/conda/pycmb/bin/papermill"
 NB="validate_synch_low_freq_s8.ipynb"
 
 # The s8 templates and the s1/s5 inputs are read from the local PySM data
-# release folder through PYSM_LOCAL_DATA (no download needed on NERSC).
+# folder through PYSM_LOCAL_DATA (no download needed on NERSC).
 export PYSM_LOCAL_DATA=/global/cfs/cdirs/cmb/www/pysm-data
 
 mkdir -p data

@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Verify the published PySM s8 templates against an immutable manifest.
+"""Verify the delivered PySM s8 templates against an immutable manifest.
 
 Downloads (or reads locally) each file listed in the manifest and compares its
 SHA-256 and size to the recorded values. Exits non-zero if any entry is missing,
-corrupted, or has the wrong size, so it can be used as a nightly/weekly CI check
-that the published data the ``[s8]`` preset relies on has not changed.
+corrupted, or has the wrong size, so it can be used as the weekly CI check
+that the data the planned ``[s8]`` preset relies on has not changed.
 
 The check is intentionally stateless and uses only the standard library, so it
 runs on a GitHub-hosted runner with access to the public data URL (no NERSC

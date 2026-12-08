@@ -1,9 +1,9 @@
 # PySM s8 low-frequency synchrotron templates: immutable manifest
-# Data release:   https://portal.nersc.gov/project/cmb/pysm-data/synch_lowfreq/
+# Data URL:       https://portal.nersc.gov/project/cmb/pysm-data/synch_lowfreq/
 # Local folder:   /global/cfs/cdirs/cmb/www/pysm-data/synch_lowfreq/
 # Version stamp:  2026.10.22 (files are immutable; regenerating requires a new stamp)
 # NSIDE: 256, pre-applied beam 1 deg, units uK_RJ for Stokes, dimensionless for beta/cs.
-# The [s8] preset and the s8 notebooks reference these exact filenames.
+# The planned [s8] preset and the s8 notebooks reference these exact filenames.
 #
 # Format:  <sha256>  <size-bytes>  <filename>
 fc31bf46f3a679c34a8a487c270dbbc40d499cdf1ec7da6672c9a93e4cb682f2  6298560  haslam408_1deg_2026.10.22.fits

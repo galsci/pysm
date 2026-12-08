@@ -1,4 +1,4 @@
-# Weekly integrity check of the published PySM data release:
+# Weekly integrity check of the delivered s8 templates:
 # verifies that the s8 low-frequency synchrotron templates available at the
 # public data URL still match the immutable manifest (SHA-256 and size),
 # so the data the future ``[s8]`` preset relies on has not changed.
@@ -20,7 +20,7 @@ on:
 
 jobs:
   check:
-    name: Verify published s8 templates against the manifest
+    name: Verify the delivered s8 templates against the manifest
     runs-on: ubuntu-22.04
     steps:
     - name: Checkout code
