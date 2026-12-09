@@ -34,8 +34,8 @@ See the `documentation <https://pysm3.readthedocs.io/en/latest/#installation>`_
 * This repository uses Git LFS for Jupyter notebook files (``*.ipynb``). Ensure Git LFS is installed and run ``git lfs pull`` after cloning to fetch large files.
 * Check code style with ``uv run flake8 src/pysm3 --count --max-line-length=100``
 * Test with ``uv run pytest -v``
-* Building docs requires ``pandoc``, not the python package, the actual ``pandoc`` command line tool, install it with conda or your package manager
-* Build docs locally with ``uv run --extra docs sphinx-build -W -b html docs docs/_build/html``
+* Building the docs requires Node.js 22 and ``griffe`` (``pip install griffe``, used by the API reference)
+* Build the docs locally with ``cd docs-site && npm ci && npm run build``
 
 Support
 -------

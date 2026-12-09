@@ -46,8 +46,9 @@ uv run flake8 PATH/TO/CHANGED_FILE.py --count --max-line-length=100
 uv run --with nbconvert jupyter nbconvert --to notebook --execute INPUT.ipynb \
   --output OUTPUT.ipynb
 
-# Build documentation
-uv run --extra docs sphinx-build -W -b html docs docs/_build/html
+# Build documentation (Starlight site in docs-site/, requires Node.js 22 and griffe)
+pip install griffe
+cd docs-site && npm ci && npm run build
 
 # Coverage report
 uv run pytest --cov pysm3 --cov-report=xml
@@ -79,7 +80,7 @@ or a feature, run **only the tests attached to that change** (e.g.
 - Test files: `tests/test_<component>.py`
 - Mark slow tests with `@pytest.mark.slow`
 - Pytest executes only the tutorial notebooks listed under `testpaths` in `pyproject.toml` via
-  `nbval`; Sphinx and Read the Docs do not execute notebooks
+  `nbval`; the Starlight docs site and Read the Docs do not execute notebooks
 - `notebooks/preprocess-templates/` notebooks require large external datasets and are not CI tests
 - For preset or external-data changes, add a focused unit test with a small local, low-NSIDE
   fixture. Check shape, units, finite values, and meaningful preset differences; validate native
