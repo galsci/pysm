@@ -55,18 +55,6 @@ Citation = "https://github.com/galsci/pysm/blob/main/CITATION"
 "ApJ 2025 Paper" = "https://iopscience.iop.org/article/10.3847/1538-4357/adf212"
 
 [project.optional-dependencies]
-docs = [
-    "ipykernel",
-    "matplotlib",
-    "nbsphinx",
-    "sphinx-pyproject",
-    "sphinx-astropy",
-    "sphinx-math-dollar",
-    # Pinned below 1.1.11: upstream bumped git-lfs to v3.8.0 but left the
-    # extraction directory hardcoded to git-lfs-3.7.0, breaking doc builds
-    # on systems without git-lfs, such as Read the Docs.
-    "sphinx_lfs_content == 1.1.10",
-]
 mpi = [
     "mpi4py",
 ]
