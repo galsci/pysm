@@ -48,14 +48,14 @@ uniformly in [0, 2pi], and one frequency-independent polarization fraction
 
     Q = I p cos(2 psi),   U = -I p sin(2 psi)
 
-``PointSourceCatalog`` instead uses the IAU convention ``U = P sin(2 psi)``,
-so the output stores ``-psi`` (the same physical orientation with the
-opposite sign convention): the PySM decomposition then reproduces the
-catalog Q and U exactly. This is verified against the full unlensed input
-catalog, before the frame rotation, every time the script runs; for the
-lensed catalog the residuals are only reported, because the lensed Stokes
-parameters include the lensing rotation while ``psi`` is the unlensed
-angle.
+``PointSourceCatalog`` instead computes ``Q = P cos(2 psi)`` and
+``U = P sin(2 psi)``, so the output stores ``-psi`` (the same physical
+orientation under the opposite sign of the angle): the PySM decomposition
+then reproduces the catalog Q and U exactly. This is verified against the
+full unlensed input catalog, before the frame rotation, every time the
+script runs; for the lensed catalog the residuals are only reported,
+because the lensed Stokes parameters include the lensing rotation while
+``psi`` is the unlensed angle.
 
 
 The input catalogs are in Equatorial coordinates. Use ``--output-frame
@@ -263,11 +263,11 @@ def validate_rotation(theta, phi, psi, theta_out, phi_out, psi_out, n_samples):
 def validate_polarization_convention(
     flux_p, q_bands, u_bands, psi, freqs_ghz, strict=True
 ):
-    """Check that the stored angles reproduce the catalog Q and U (IAU).
+    """Check that the stored angles reproduce the catalog Q and U.
 
     The Agora catalog follows Omori 2024 eq. 45, ``U = -I p sin(2 psi)``,
-    while ``PointSourceCatalog`` uses the IAU convention ``U = P sin(2 psi)``,
-    so the output stores ``-psi``. This verifies the sign convention end to
+    while ``PointSourceCatalog`` computes ``U = P sin(2 psi)``, so the
+    output stores ``-psi``. This verifies the sign convention end to
     end on the full catalog, before the frame rotation: ``P cos(2 psi)``
     must equal ``Q`` and ``P sin(2 psi)`` must equal ``U``, band by band.
     A wrong sign convention fails the second check with errors of order
@@ -292,8 +292,9 @@ def validate_polarization_convention(
         if strict and (dq > tolerance_jy or du > tolerance_jy):
             raise RuntimeError(
                 "the stored polarization angles do not reproduce the catalog "
-                "Q and U with the IAU convention, check the sign convention "
-                "(Agora uses U = -I p sin(2 psi), the output stores -psi)"
+                "Q and U as computed by PointSourceCatalog, check the sign "
+                "convention (Agora uses U = -I p sin(2 psi), the output "
+                "stores -psi)"
             )
 
 
@@ -345,9 +346,9 @@ def convert(input_filename, output_filename, lensed, output_frame, cutoff_mjy, r
     phi = np.radians(ra)
     psi = data["psi"].astype(np.float64)[keep]
     # The Agora catalog uses U = -I p sin(2 psi) (Omori 2024 eq. 45), while
-    # PointSourceCatalog uses the IAU convention U = P sin(2 psi): store the
-    # angle with the opposite orientation so that the PySM decomposition
-    # reproduces the catalog Q and U exactly.
+    # PointSourceCatalog computes U = P sin(2 psi): store the angle with the
+    # opposite orientation so that the PySM decomposition reproduces the
+    # catalog Q and U exactly.
     psi = -psi
     validate_polarization_convention(
         flux_p, q_bands, u_bands, psi, POLARIZED_FREQS_GHZ, strict=not lensed
@@ -380,9 +381,8 @@ def convert(input_filename, output_filename, lensed, output_frame, cutoff_mjy, r
         "Flux model: polynomial in ln(nu_GHz) giving the flux density in Jy "
         "directly, intensity anchored at 5/95/150/220 GHz, polarized flux "
         "at 95/150/220 GHz. The dataset psi holds the per-source "
-        "polarization angle in radians (IAU convention, the input Agora "
-        "angle negated), used by PointSourceCatalog to compute the exact "
-        "Q and U."
+        "polarization angle in radians (negated input Agora angle), used by "
+        "PointSourceCatalog to compute the exact Q and U."
     )
 
     with h5py.File(output_filename, "w") as f:
@@ -397,8 +397,9 @@ def convert(input_filename, output_filename, lensed, output_frame, cutoff_mjy, r
             dset.attrs["units"] = np.bytes_(units)
         f.attrs["description"] = np.bytes_(description)
         f.attrs["psi_convention"] = np.bytes_(
-            "IAU: Q = P cos(2 psi), U = P sin(2 psi); input Agora psi "
-            "negated (Agora uses U = -I p sin(2 psi), Omori 2024 eq. 45)"
+            "PointSourceCatalog: Q = P cos(2 psi), U = P sin(2 psi); input "
+            "Agora psi negated (Agora uses U = -I p sin(2 psi), Omori 2024 "
+            "eq. 45)"
         )
         f.attrs["reference_frequency_GHz"] = ref_freq_ghz
         f.attrs["flux_cutoff_mJy"] = cutoff_mjy
