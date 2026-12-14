@@ -51,8 +51,11 @@ uniformly in [0, 2pi], and one frequency-independent polarization fraction
 ``PointSourceCatalog`` instead uses the IAU convention ``U = P sin(2 psi)``,
 so the output stores ``-psi`` (the same physical orientation with the
 opposite sign convention): the PySM decomposition then reproduces the
-catalog Q and U exactly. This is verified against the full input catalog,
-before the frame rotation, every time the script runs.
+catalog Q and U exactly. This is verified against the full unlensed input
+catalog, before the frame rotation, every time the script runs; for the
+lensed catalog the residuals are only reported, because the lensed Stokes
+parameters include the lensing rotation while ``psi`` is the unlensed
+angle.
 
 
 The input catalogs are in Equatorial coordinates. Use ``--output-frame
@@ -257,7 +260,9 @@ def validate_rotation(theta, phi, psi, theta_out, phi_out, psi_out, n_samples):
         raise RuntimeError("frame rotation validation failed")
 
 
-def validate_polarization_convention(flux_p, q_bands, u_bands, psi, freqs_ghz):
+def validate_polarization_convention(
+    flux_p, q_bands, u_bands, psi, freqs_ghz, strict=True
+):
     """Check that the stored angles reproduce the catalog Q and U (IAU).
 
     The Agora catalog follows Omori 2024 eq. 45, ``U = -I p sin(2 psi)``,
@@ -267,6 +272,10 @@ def validate_polarization_convention(flux_p, q_bands, u_bands, psi, freqs_ghz):
     must equal ``Q`` and ``P sin(2 psi)`` must equal ``U``, band by band.
     A wrong sign convention fails the second check with errors of order
     twice the Stokes values.
+
+    For the lensed catalog the identity only holds approximately (the lensed
+    Stokes parameters include the lensing rotation, while ``psi`` is the
+    unlensed angle), so pass ``strict=False`` to only report the residuals.
     """
     tolerance_jy = 1e-5
     for i_band, (freq, q, u) in enumerate(zip(freqs_ghz, q_bands, u_bands)):
@@ -280,7 +289,7 @@ def validate_polarization_convention(flux_p, q_bands, u_bands, psi, freqs_ghz):
             f"max |P cos(2 psi) - Q| {dq:.2e} Jy, "
             f"max |P sin(2 psi) - U| {du:.2e} Jy"
         )
-        if dq > tolerance_jy or du > tolerance_jy:
+        if strict and (dq > tolerance_jy or du > tolerance_jy):
             raise RuntimeError(
                 "the stored polarization angles do not reproduce the catalog "
                 "Q and U with the IAU convention, check the sign convention "
@@ -341,7 +350,7 @@ def convert(input_filename, output_filename, lensed, output_frame, cutoff_mjy, r
     # reproduces the catalog Q and U exactly.
     psi = -psi
     validate_polarization_convention(
-        flux_p, q_bands, u_bands, psi, POLARIZED_FREQS_GHZ
+        flux_p, q_bands, u_bands, psi, POLARIZED_FREQS_GHZ, strict=not lensed
     )
     del q_bands, u_bands
     theta_in, phi_in, psi_in = theta, phi, psi
