@@ -377,7 +377,7 @@ def test_preset_radio_catalog(tmp_path, monkeypatch, preset_name):
     from pysm3 import Sky
 
     catalog_files = {
-        "rg4": "agora/radio/agora_radio_catalog_unl_2026.10.06.h5",
+        "rg4": "agora/radio/agora_radio_catalog_unl_2026.12.13.h5",
     }
     n_sources = 3
     n_coeff = 2

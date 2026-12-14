@@ -36,7 +36,24 @@ The per-source polarization angle ``psi`` (radians) is stored in the output
 as well and is used by ``PointSourceCatalog`` to decompose the polarized
 flux into exact Q and U. The conversion was validated against the official
 Agora SPT-3G band maps, see
-``docs/preprocess-templates/verify_templates/compare_websky_agora_radio.ipynb``.
+``notebooks/preprocess-templates/verify_templates/compare_websky_agora_radio.ipynb``.
+
+Polarization convention
+-----------------------
+
+The Agora catalogs carry one polarization angle ``psi`` per source, drawn
+uniformly in [0, 2pi], and one frequency-independent polarization fraction
+(Omori 2024, section 3.6): the same values enter Q and U at 95, 150 and
+220 GHz through the paper's eq. 44-45::
+
+    Q = I p cos(2 psi),   U = -I p sin(2 psi)
+
+``PointSourceCatalog`` instead uses the IAU convention ``U = P sin(2 psi)``,
+so the output stores ``-psi`` (the same physical orientation with the
+opposite sign convention): the PySM decomposition then reproduces the
+catalog Q and U exactly. This is verified against the full input catalog,
+before the frame rotation, every time the script runs.
+
 
 The input catalogs are in Equatorial coordinates. Use ``--output-frame
 galactic`` (the default) to rotate positions and polarization angles to
@@ -240,6 +257,37 @@ def validate_rotation(theta, phi, psi, theta_out, phi_out, psi_out, n_samples):
         raise RuntimeError("frame rotation validation failed")
 
 
+def validate_polarization_convention(flux_p, q_bands, u_bands, psi, freqs_ghz):
+    """Check that the stored angles reproduce the catalog Q and U (IAU).
+
+    The Agora catalog follows Omori 2024 eq. 45, ``U = -I p sin(2 psi)``,
+    while ``PointSourceCatalog`` uses the IAU convention ``U = P sin(2 psi)``,
+    so the output stores ``-psi``. This verifies the sign convention end to
+    end on the full catalog, before the frame rotation: ``P cos(2 psi)``
+    must equal ``Q`` and ``P sin(2 psi)`` must equal ``U``, band by band.
+    A wrong sign convention fails the second check with errors of order
+    twice the Stokes values.
+    """
+    tolerance_jy = 1e-5
+    for i_band, (freq, q, u) in enumerate(zip(freqs_ghz, q_bands, u_bands)):
+        p = flux_p[i_band]
+        q_pred = p * np.cos(2 * psi)
+        u_pred = p * np.sin(2 * psi)
+        dq = np.abs(q_pred - q).max()
+        du = np.abs(u_pred - u).max()
+        print(
+            f"polarization convention at {freq:.0f} GHz: "
+            f"max |P cos(2 psi) - Q| {dq:.2e} Jy, "
+            f"max |P sin(2 psi) - U| {du:.2e} Jy"
+        )
+        if dq > tolerance_jy or du > tolerance_jy:
+            raise RuntimeError(
+                "the stored polarization angles do not reproduce the catalog "
+                "Q and U with the IAU convention, check the sign convention "
+                "(Agora uses U = -I p sin(2 psi), the output stores -psi)"
+            )
+
+
 def convert(input_filename, output_filename, lensed, output_frame, cutoff_mjy, ref_freq_ghz):
     """Convert an Agora radio catalog to the PointSourceCatalog HDF5 format."""
     if lensed:
@@ -263,15 +311,6 @@ def convert(input_filename, output_filename, lensed, output_frame, cutoff_mjy, r
     flux_i = np.vstack(
         [data[f"I{int(f)}"].astype(np.float64) for f in INTENSITY_FREQS_GHZ]
     )
-    flux_p = np.vstack(
-        [
-            np.hypot(
-                data[f"Q{int(f)}"].astype(np.float64),
-                data[f"U{int(f)}"].astype(np.float64),
-            )
-            for f in POLARIZED_FREQS_GHZ
-        ]
-    )
 
     keep = np.ones(n_sources, dtype=bool)
     if cutoff_mjy > 0:
@@ -282,12 +321,29 @@ def convert(input_filename, output_filename, lensed, output_frame, cutoff_mjy, r
             f"keeping {keep.sum():,} sources"
         )
 
+    q_bands = [
+        data[f"Q{int(f)}"].astype(np.float64)[keep] for f in POLARIZED_FREQS_GHZ
+    ]
+    u_bands = [
+        data[f"U{int(f)}"].astype(np.float64)[keep] for f in POLARIZED_FREQS_GHZ
+    ]
+    flux_p = np.vstack([np.hypot(q, u) for q, u in zip(q_bands, u_bands)])
+
     ra = data[ra_col].astype(np.float64)[keep]
     ra[ra < 0] += 360
     dec = data[dec_col].astype(np.float64)[keep]
     theta = np.radians(90 - dec)
     phi = np.radians(ra)
     psi = data["psi"].astype(np.float64)[keep]
+    # The Agora catalog uses U = -I p sin(2 psi) (Omori 2024 eq. 45), while
+    # PointSourceCatalog uses the IAU convention U = P sin(2 psi): store the
+    # angle with the opposite orientation so that the PySM decomposition
+    # reproduces the catalog Q and U exactly.
+    psi = -psi
+    validate_polarization_convention(
+        flux_p, q_bands, u_bands, psi, POLARIZED_FREQS_GHZ
+    )
+    del q_bands, u_bands
     theta_in, phi_in, psi_in = theta, phi, psi
 
     if output_frame == "galactic":
@@ -315,8 +371,9 @@ def convert(input_filename, output_filename, lensed, output_frame, cutoff_mjy, r
         "Flux model: polynomial in ln(nu_GHz) giving the flux density in Jy "
         "directly, intensity anchored at 5/95/150/220 GHz, polarized flux "
         "at 95/150/220 GHz. The dataset psi holds the per-source "
-        "polarization angle in radians, used by PointSourceCatalog to "
-        "compute the exact Q and U."
+        "polarization angle in radians (IAU convention, the input Agora "
+        "angle negated), used by PointSourceCatalog to compute the exact "
+        "Q and U."
     )
 
     with h5py.File(output_filename, "w") as f:
@@ -330,6 +387,10 @@ def convert(input_filename, output_filename, lensed, output_frame, cutoff_mjy, r
             dset = f.create_dataset(name, data=array.astype(np.float64))
             dset.attrs["units"] = np.bytes_(units)
         f.attrs["description"] = np.bytes_(description)
+        f.attrs["psi_convention"] = np.bytes_(
+            "IAU: Q = P cos(2 psi), U = P sin(2 psi); input Agora psi "
+            "negated (Agora uses U = -I p sin(2 psi), Omori 2024 eq. 45)"
+        )
         f.attrs["reference_frequency_GHz"] = ref_freq_ghz
         f.attrs["flux_cutoff_mJy"] = cutoff_mjy
         f.attrs["polynomial_degree"] = len(INTENSITY_FREQS_GHZ) - 1
