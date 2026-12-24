@@ -120,7 +120,8 @@ testpaths = [
     "notebooks/customize_components.ipynb",
     "notebooks/basic_use.ipynb",
     "notebooks/model_data.ipynb",
-    "notebooks/smoothing_coord_rotation.ipynb"
+    "notebooks/smoothing_coord_rotation.ipynb",
+    "notebooks/synchrotron_low_freq_s8_comparison.ipynb"
 ]
 
 ## For debugging purposes, enable printing of logging calls

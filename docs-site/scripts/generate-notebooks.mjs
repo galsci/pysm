@@ -100,7 +100,9 @@ function titleFor(nb) {
     if (cell.cell_type === 'markdown') {
       const source = Array.isArray(cell.source) ? cell.source.join('') : cell.source;
       const match = source.match(/^#\s+(.+)$/m);
-      if (match) return match[1].trim();
+      // Inline code backticks are not rendered in frontmatter titles, strip them
+      // the same way descriptionFor does.
+      if (match) return match[1].trim().replace(/`([^`]*)`/g, '$1');
     }
     if (cell.cell_type === 'code') break;
   }
